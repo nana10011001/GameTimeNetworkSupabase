@@ -6,7 +6,7 @@ interface AuthRepository {
 
     suspend fun signIn(inputEmail: String, inputPassword: String): ApiResult<String>
 
-    suspend fun registration(inputEmail: String, inputPassword: String): ApiResult<Unit>
+    suspend fun registration(inputEmail: String, inputPassword: String): ApiResult<String>
 
     suspend fun logout(): ApiResult<Unit>
 }

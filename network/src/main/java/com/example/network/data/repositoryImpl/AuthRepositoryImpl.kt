@@ -30,7 +30,10 @@ class AuthRepositoryImpl: AuthRepository {
         }
     }
 
-    override suspend fun registration(inputEmail: String, inputPassword: String): ApiResult<Unit> {
+    override suspend fun registration(
+        inputEmail: String,
+        inputPassword: String
+    ): ApiResult<String> {
         return executeRequest(
             tag = "AuthRepository",
             errorMessage = "Не удалось зарегистрироваться. Проверьте данные и подключение к интернету."
@@ -40,9 +43,14 @@ class AuthRepositoryImpl: AuthRepository {
                 password = inputPassword
             }
 
+            val userId = getUserId()
+                ?: throw IllegalStateException(
+                    "User ID is missing after registration"
+                )
+
             Log.d("AuthRepository", "registration: success")
 
-            Unit
+            userId
         }
     }
 
