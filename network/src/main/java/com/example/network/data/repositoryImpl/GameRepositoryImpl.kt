@@ -2,14 +2,15 @@ package com.example.network.data.repositoryImpl
 
 import android.util.Log
 import com.example.network.data.dto.GameDto
+import com.example.network.data.dto.GamePlayerDto
 import com.example.network.data.mappers.toDto
 import com.example.network.data.mappers.toModel
 import com.example.network.data.supabase.Connect.supabase
 import com.example.network.data.util.executeRequest
-import com.example.network.domain.ApiError
 import com.example.network.domain.ApiResult
 import com.example.network.domain.model.Game
 import com.example.network.domain.repository.GameRepository
+import io.github.jan.supabase.postgrest.from
 import io.github.jan.supabase.postgrest.postgrest
 import kotlinx.datetime.Clock
 import kotlinx.datetime.Instant
@@ -92,10 +93,25 @@ class GameRepositoryImpl: GameRepository {
     }
 
     override suspend fun joinGame(gameId: Int, userId: String): ApiResult<Unit> {
-        return ApiResult.Error(
-            ApiError(
-                message = "Подключение к игре пока не реализовано."
+        return executeRequest(
+            tag = "GameRepository",
+            errorMessage = "Не удалось присоединиться к игре."
+        ) {
+            val participant = GamePlayerDto(
+                game_id = gameId,
+                user_id = userId
             )
-        )
+
+            supabase
+                .from("game_players")
+                .insert(participant)
+
+            Log.d(
+                "GameRepository",
+                "joinGame: success, gameId=$gameId"
+            )
+
+            Unit
+        }
     }
 }
